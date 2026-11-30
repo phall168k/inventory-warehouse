@@ -19,7 +19,10 @@
         "actions": "Actions",
         "name_lang": "nameEn",
         "created_at": "Created At",
-        "no_data": "No record found!"
+        "no_data": "No record found!",
+        "post": "Post",
+        "posting_success_message": "The transaction is posted to inventory successfully",
+        "item_is_cancelled": "This transaction is cancelled successfully"
     },
     "user": {
         "profile": "Profile",
@@ -138,18 +141,14 @@
         "total_warehouses": "Total warehouses",
         "total_products": "Total products"
     },
-    "stock": {
-        "title": "Stocks",
-        "description": "Manage stocks",
-        "min_stock": "Min stock",
-        "stock_quantity": "Stock quantity",
-        "out_of_stock": "Out of stock",
-        "low_stock": "Low stock",
-        "total_stock": "Total stocks",
-        "total_warehouses": "Total warehouses",
-        "total_products": "Total products"
+    "stock_status": {
+        "DRAFT": "Draft",
+        "POSTED": "Posted",
+        "CANCELLED": "Cancelled"
     },
     "stock_receipt": {
+        "confirm_post": "Post this stock receipt to inventory?",
+        "confirm_cancel": "Cancel this stock receipt?",
         "duplicate_product": "Each product can only be selected once.",
         "attachments": "Attachments",
             "title": "Stock receipts",
