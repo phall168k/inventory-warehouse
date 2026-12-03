@@ -1,9 +1,11 @@
 import { Controller, Get } from '@nestjs/common';
 import { HealthService } from './health.service';
 import { Can } from '@nestjs/authorization';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { SWAGGER_TOKEN_NAME } from '@/swagger/config';
 
 @ApiTags('Health')
+@ApiBearerAuth(SWAGGER_TOKEN_NAME)
 @Controller({
     path: 'health'
 })
