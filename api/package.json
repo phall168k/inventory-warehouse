@@ -20,6 +20,7 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "typeorm": "typeorm-ts-node-commonjs",
+    "typeorm:prod": "typeorm",
     "migrate:fresh": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js schema:drop -d src/database/data-source.ts",
     "migrate": "npm run typeorm -- migration:run -d src/database/data-source.ts",
     "migrate:prod": "node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
