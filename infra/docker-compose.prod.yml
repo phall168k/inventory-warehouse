@@ -7,17 +7,16 @@ services:
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_DATABASE}
-      TZ: ${DB_TZ}
-      PGTZ: ${DB_PGTZ}
-    command: ["postgres", "-c", "timezone=${DB_TZ}"]
+      POSTGRES_DB: ${DB_NAME}
+      TZ: ${DB_TZ:-Asia/Phnom_Penh}
+      PGTZ: ${DB_TZ:-Asia/Phnom_Penh}
     volumes:
-      - postgres_data:/var/lib/postgresql/DB_DATABASE
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test:
         [
-          "CMD-SHELL",
-          "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"
+          'CMD-SHELL',
+          'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
         ]
       interval: 10s
       timeout: 5s
@@ -32,7 +31,8 @@ services:
     image: redis:7-alpine
     container_name: redis-prod
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?SET REDIS_PASSWORD}
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
     command:
       [
         'sh',
@@ -44,8 +44,9 @@ services:
     healthcheck:
       test: 
         [
-          'CMD-SHELL',
-          'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG'
+          'CMD',
+          'redis-cli',
+          'ping'
         ]
       interval: 10s
       timeout: 5s
@@ -59,8 +60,8 @@ services:
     image: cgr.dev/chainguard/minio:latest
     container_name: minio-prod
     enivronment:
-      MINIO_ROOT_USER: stockproadmin
-      MINIO_ROOT_PASSWORD: stockprodev123
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY}
     command: server /data --console-address ':9000'
     volumes:
       - minio_data:/data
