@@ -62,7 +62,8 @@ services:
     environment:
       MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-admin}
       MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-admin123}
-    command: server /data --console-address ':9000'
+      TZ: ${DB_TZ:-Asia/Phnom_Penh}
+    command: server /data --console-address ":9001"
     volumes:
       - minio_data:/data
     ports:
