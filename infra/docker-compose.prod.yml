@@ -156,8 +156,8 @@ services:
       NGINX_CLIENT_BODY_MAX_SIZE: "${NGINX_CLIENT_BODY_MAX_SIZE:-100M}"
       NGINX_ENVSUBST_FILTER: "^(NGINX_SERVER_NAME|NGINX_CLIENT_BODY_MAX_SIZE)$$"
     volumes:
-      - ./nginx/default.conf.template:/etc/templates/default.conf.template:ro
-    depneds_on:
+      - /nginx/default.conf.template:/etc/templates/default.conf.template:ro
+    depends_on:
       web-prod:
         condition: service_healthy
     networks:
