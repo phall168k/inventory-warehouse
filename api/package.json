@@ -21,8 +21,11 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "typeorm": "typeorm-ts-node-commonjs",
     "migrate:fresh": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js schema:drop -d ./src/database/data-source.ts",
+    "migrate:fresh:prod": "node ./node_modules/typeorm/cli.js migration:run -d dist/database/data-source.js",
     "migrate": "npm run typeorm -- migration:run -d src/database/data-source.ts",
+    "migrate:prod": "npm run typeorm:prod -- migration:run -d dist/database/data-source.js",
     "seed": "tsx ./node_modules/typeorm-extension/bin/cli.mjs seed run -d src/database/data-source.ts",
+    "seed:prod": "node ./node_modules/typeorm-extension/bin/cli.mjs seed run -d dist/database/data-source.js --preserveFilePaths",
     "test:master-data": "TS_NODE_COMPILER_OPTIONS='{\"rootDir\":\".\"}' node -r ts-node/register -r tsconfig-paths/register -e \"require('./test/unit/product.test'); require('./test/unit/product-warehouse.test');\""
   },
   "dependencies": {
