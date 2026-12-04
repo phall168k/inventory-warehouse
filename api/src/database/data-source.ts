@@ -1,4 +1,4 @@
-import 'tsconfig-paths/register';
+// import 'tsconfig-paths/register';
 import dotenv from 'dotenv';
 import { DataSource, type DataSourceOptions } from 'typeorm';
 import { type SeederOptions } from 'typeorm-extension';
