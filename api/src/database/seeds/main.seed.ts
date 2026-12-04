@@ -8,8 +8,12 @@ import { WarehouseEntity } from "@/modules/admin/master-data/warehouse/entities/
 import { warehouses } from "./warehouse.seed";
 import { CategoryEntity } from "@/modules/admin/master-data/category/entities/category.entity";
 import { categories } from "./category.seed";
+import { users } from "./user.seed";
+import { PasswordHasher } from "@nestjs/authentication";
+import { UserEntity } from "@/modules/admin/system/user/entities/user.entity";
 
 export default class MainSeeder implements Seeder {
+    private passwordHash = new PasswordHasher();
     public async run(database: DataSource): Promise<void> {
         // Permission seed
         const permissionRepository = database.getRepository(PermissionEntity);
@@ -81,6 +85,50 @@ export default class MainSeeder implements Seeder {
 
         // Warehouse seed
         await database.manager.save(WarehouseEntity, warehouses);
+
+        // User seed
+        const userMapped = await Promise.all(
+            users.map(async (user) => {
+                // Exclude roles and warehouses from userData
+                const { roles, warehouses, ...userData } = user;
+
+                // Find role entities
+                const roleEntities = roles.length
+                    ? await database.manager.findBy(RoleEntity, {
+                        nameEn: In(roles),
+                    })
+                    : [];
+
+                // Find warehouse entities
+                const warehouseEntities = warehouses.length
+                    ? await database.manager.findBy(WarehouseEntity, {
+                        code: In(warehouses),
+                    })
+                    : [];
+
+                // Create user entity
+                const userEntity = database.manager.create(UserEntity, {
+                    ...userData,
+                    password: await this.passwordHash.hash(userData.password),
+                });
+
+                // Assign lazy relationships
+                userEntity.roles = Promise.resolve(roleEntities);
+                userEntity.warehouses = Promise.resolve(warehouseEntities);
+
+                // Ensure lazy relationship values are resolved before saving
+                await Promise.all([
+                    userEntity.roles,
+                    userEntity.warehouses,
+                ]);
+
+                return userEntity;
+            }),
+        );
+
+        // Save users
+        await database.manager.save(UserEntity, userMapped);
+
         // Category seed
         await database.manager.save(CategoryEntity, categories);
     }
