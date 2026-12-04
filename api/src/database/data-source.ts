@@ -14,7 +14,7 @@ const options: DataSourceOptions & SeederOptions = {
     database: process.env.DB_NAME,
     entities: [__dirname + '/../modules/**/*.entity{.ts,.js}'],
     migrations: [__dirname + '/migrations/admin/*{.ts,.js}'],
-    seeds: [__dirname + '/seeds/*.seed.ts'],
+    seeds: [__dirname + '/seeds/*.seed{.ts,.js}'],
     logging: process.env.DB_LOGGING === 'true',
     synchronize: process.env.DB_SYNCRONIZE === 'true',
 };
