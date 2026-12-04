@@ -1,32 +1,26 @@
-name: stockpro 
+name: stock
 
 services:
-  postgres:
+  stock-postgres:
     image: postgres:17-alpine
-    container_name: stockpro-postgres
+    container_name: stock-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: stockpro
+      POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: 123
-      POSTGRES_DB: stockpro_db
+      POSTGRES_DB: ${DB_NAME:-stock_db}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - pg_isready -U stockpro -d stockpro_db
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    networks:
+      - stock-network
 
-  redis:
+  stock-redis:
     image: redis:7-alpine
-    container_name: stockpro-redis
+    container_name: stock-redis
     environment:
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
-    restart: unless-stopped
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-123}
     command:
       - /bin/sh
       - -c
@@ -38,49 +32,29 @@ services:
       - "127.0.0.1:6379:6379"
     volumes:
       - redis_data:/data
-    healthcheck:
-      test:
-        - CMD-SHELL
-        - REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-  minio-dev:
+    networks:
+      - stock-network
+  
+  stock-minio:
     image: cgr.dev/chainguard/minio:latest
-    container_name: minio-dev
-    restart: unless-stopped
+    container_name: stock-minio
     command: server /data --console-address ":9001"
-
     environment:
-      MINIO_ROOT_USER: stockproadmin
-      MINIO_ROOT_PASSWORD: stockprodev123
-
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-admin123}
     ports:
-      - "9000:9000"
-      - "9001:9001"
-
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - minio_data:/data
-
-    healthcheck:
-      test:
-        - CMD
-        - /bin/bash
-        - -c
-        - >-
-          exec 3<>/dev/tcp/127.0.0.1/9000;
-          printf 'GET /minio/health/live HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3;
-          read -r response <&3;
-          [[ "$$response" == *" 200 "* ]]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 30s
-
+    networks:
+      - stock-network
 
 volumes:
   postgres_data:
   redis_data:
   minio_data:
 
+networks:
+  stock-network:
+    driver: bridge
