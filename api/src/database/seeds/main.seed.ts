@@ -11,6 +11,10 @@ import { categories } from "./category.seed";
 import { users } from "./user.seed";
 import { PasswordHasher } from "@nestjs/authentication";
 import { UserEntity } from "@/modules/admin/system/user/entities/user.entity";
+import { products } from "./product.seed";
+import { UomEntity } from "@/modules/admin/master-data/uom/entities/uom.entity";
+import { ProductEntity } from "@/modules/admin/master-data/product/entities/product.entity";
+import { AttachmentDto } from "@/common/dto/attachment.dto";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -131,5 +135,56 @@ export default class MainSeeder implements Seeder {
 
         // Category seed
         await database.manager.save(CategoryEntity, categories);
+
+        interface IProduct {
+            code: string;
+            nameEn: string;
+            nameKh: string;
+            categoryId: string;
+            uomId: string;
+            createdById: string | null;
+            status: boolean;
+            thumbnail?: AttachmentDto;
+        }
+
+        const productItems: IProduct[] = [];
+
+        for (const product of products) {
+            const category = await database.manager.findOneBy(
+                CategoryEntity,
+                {
+                    code: product.category,
+                },
+            );
+
+            if (!category) {
+                continue;
+            }
+
+            for (const item of product.products) {
+                const uom = await database.manager.findOneBy(
+                    UomEntity,
+                    {
+                        code: item.uom,
+                    },
+                );
+
+                if (!uom) {
+                    continue;
+                }
+
+                productItems.push({
+                    categoryId: category.id,
+                    uomId: uom.id,
+                    code: item.code,
+                    nameEn: item.nameEn,
+                    nameKh: item.nameKh,
+                    createdById: null,
+                    status: true,
+                });
+            }
+        }
+
+        await database.manager.save(ProductEntity, productItems);
     }
 }
