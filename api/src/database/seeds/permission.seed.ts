@@ -74,7 +74,17 @@ export const permissions = [
             'stock-receipt-create', 
             'stock-receipt-update', 
             'stock-receipt-delete',
-            'stock-receipt-posting'
+            'stock-receipt-posting',
+        ], 
+    },
+     { 
+        name: 'Stock adjustment', 
+        children: [
+            'stock-adjustment-read', 
+            'stock-adjustment-create', 
+            'stock-adjustment-update', 
+            'stock-adjustment-delete',
+            'stock-adjustment-posting',
         ], 
     },
 ];

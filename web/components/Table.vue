@@ -36,6 +36,7 @@ const props = withDefaults(defineProps<{
   showCreateButton?: boolean
   showEditButton?: boolean
   showDeleteButton?: boolean
+  canModifyRow?: (row: FormData) => boolean
   dialogOptions?: {
     /** Dialog width in pixels. */
     width?: number
@@ -288,7 +289,7 @@ defineExpose({ refresh })
                       />&nbsp; {{ $t('app.view') }}
                     </el-dropdown-item>
                     <el-dropdown-item 
-                      v-if="showEdit" 
+                      v-if="showEdit && (!canModifyRow || canModifyRow(row))" 
                       :disabled="busy" 
                       class="!text-green-600" 
                       @click="openDialog(CrudDialogState.editing, row)"
@@ -301,7 +302,7 @@ defineExpose({ refresh })
                     <!-- Action buttons customization -->
                     <slot name="action-button" :item="row"/>
                     <el-dropdown-item 
-                      v-if="showDelete" 
+                      v-if="showDelete && (!canModifyRow || canModifyRow(row))" 
                       :disabled="busy" 
                       :divided="canView || showEdit" 
                       class="!text-red-600" 

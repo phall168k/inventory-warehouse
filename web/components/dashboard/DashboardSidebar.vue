@@ -69,6 +69,13 @@
       available: true,
       permission: 'stock-receipt-read'
     },
+    {
+      label: 'stock_adjustment.title',
+      to: '/admin/inventory/stock-adjustments',
+      icon: 'teenyicons:adjust-horizontal-alt-outline',
+      available: true,
+      permission: 'stock-adjustment-read'
+    },
     { 
       label: 'Reports', 
       to: '/reports', 
