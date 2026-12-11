@@ -92,47 +92,78 @@ export default class MainSeeder implements Seeder {
         await database.manager.save(WarehouseEntity, warehouses);
 
         // User seed
-        const userMapped = await Promise.all(
-            users.map(async (user) => {
-                // Exclude roles and warehouses from userData
+        await database.transaction(async (manager) => {
+            for (const user of users) {
                 const { roles, warehouses, ...userData } = user;
 
-                // Find role entities
+                // 1. Check existing user
+                const existingUser = await manager.findOneBy(UserEntity, {
+                    username: userData.username,
+                });
+
+                if (existingUser) {
+                    console.log(`User already exists: ${userData.username}`);
+                    continue;
+                }
+
+                // 2. Find roles
                 const roleEntities = roles.length
-                    ? await database.manager.findBy(RoleEntity, {
+                    ? await manager.findBy(RoleEntity, {
                         nameEn: In(roles),
                     })
                     : [];
 
-                // Find warehouse entities
+                // 3. Validate roles
+                const missingRoles = roles.filter(
+                    (name) => !roleEntities.some(
+                        (role) => role.nameEn === name,
+                    ),
+                );
+
+                if (missingRoles.length) {
+                    throw new Error(
+                        `Roles not found: ${missingRoles.join(', ')}`,
+                    );
+                }
+
+                // 4. Find warehouses
                 const warehouseEntities = warehouses.length
-                    ? await database.manager.findBy(WarehouseEntity, {
+                    ? await manager.findBy(WarehouseEntity, {
                         code: In(warehouses),
                     })
                     : [];
 
-                // Create user entity
-                const userEntity = database.manager.create(UserEntity, {
+                // 5. Validate warehouses
+                const missingWarehouses = warehouses.filter(
+                    (code) => !warehouseEntities.some(
+                        (warehouse) => warehouse.code === code,
+                    ),
+                );
+
+                if (missingWarehouses.length) {
+                    throw new Error(
+                        `Warehouses not found: ${missingWarehouses.join(', ')}`,
+                    );
+                }
+
+                // 6. Create user
+                const userEntity = manager.create(UserEntity, {
                     ...userData,
-                    password: await this.passwordHash.hash(userData.password),
+                    password: await this.passwordHash.hash(
+                        userData.password,
+                    ),
                 });
 
-                // Assign lazy relationships
+                // 7. Assign relationships
                 userEntity.roles = Promise.resolve(roleEntities);
                 userEntity.warehouses = Promise.resolve(warehouseEntities);
 
-                // Ensure lazy relationship values are resolved before saving
-                await Promise.all([
-                    userEntity.roles,
-                    userEntity.warehouses,
-                ]);
+                // 8. Save user
+                await manager.save(UserEntity, userEntity);
 
-                return userEntity;
-            }),
-        );
-
-        // Save users
-        await database.manager.save(UserEntity, userMapped);
+                console.log(`User created: ${userData.username}`);
+            }
+        });
 
         // Category seed
         await database.manager.save(CategoryEntity, categories);
