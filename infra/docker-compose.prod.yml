@@ -88,9 +88,7 @@ services:
 
   # API
   api-prod:
-    build: 
-      context: ../api
-      dockerfile: Dockerfile
+    image: phall168k/stock-api:latest
     container_name: api-prod
     env_file:
       - ../api/.env
@@ -121,9 +119,7 @@ services:
   
   # app
   web-prod:
-    build:
-      context: ../web
-      dockerfile: Dockerfile
+    image: phall168k/stock-web:latest
     container_name: web-prod
     env_file:
       - ../web/.env
