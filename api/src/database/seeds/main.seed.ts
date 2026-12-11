@@ -15,6 +15,7 @@ import { products } from "./product.seed";
 import { UomEntity } from "@/modules/admin/master-data/uom/entities/uom.entity";
 import { ProductEntity } from "@/modules/admin/master-data/product/entities/product.entity";
 import { AttachmentDto } from "@/common/dto/attachment.dto";
+import { uoms } from "./uom.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -135,6 +136,9 @@ export default class MainSeeder implements Seeder {
 
         // Category seed
         await database.manager.save(CategoryEntity, categories);
+
+        // Uom seed
+        await database.manager.save(UomEntity, uoms);
 
         interface IProduct {
             code: string;
