@@ -103,7 +103,7 @@ import type { TableHeader } from '~/types/crud'
       <Thumbnail :thumbnail="item.thumbnail" :size="viewing ? 160 : 48" />
     </template>
     <template #item.createdBy="{ item }">
-      <span>{{ item.createdBy?.[$t('app.name_lang')] ?? '-' }}</span>
+      <span>{{ item?.createdBy?.[$t('app.name_lang')] ?? '-' }}</span>
     </template>
     <template #item.category="{ item }">
       <span>{{ item.category?.[$t('app.name_lang')] ?? '-' }}</span>

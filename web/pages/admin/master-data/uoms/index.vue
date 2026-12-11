@@ -81,7 +81,7 @@ import type { TableHeader } from '~/types/crud'
       <UomsForm :form-ref="formRef" :external-errors="externalErrors" />
     </template>
     <template #item.createdBy="{ item }">
-      <span>{{ item.createdBy[$t('app.name_lang')] ?? '-' }}</span>
+      <span>{{ item?.createdBy?.[$t('app.name_lang')] ?? '-' }}</span>
     </template>
     <template #item.status="{ item }">
       <el-switch
