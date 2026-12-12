@@ -46,6 +46,8 @@ export const useAuth = () => {
             body: credentials,
         });
 
+        console.log('RESPONSE: ', response);
+
         auth.value = response.payload;
 
         return response.payload;
