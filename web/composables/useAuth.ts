@@ -5,7 +5,8 @@ export const useAuth = () => {
         default: () => null,
         maxAge: 60 * 60 * 24 * 7,
         sameSite: 'lax',
-        secure: String(config.public.cookieSecure) === 'true',
+        secure: config.public.cookieSecure === 'true',
+        httpOnly: false,
         path: '/',
     });
 
