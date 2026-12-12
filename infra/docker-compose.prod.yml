@@ -124,7 +124,7 @@ services:
       - ../web/.env
     environment:
       NODE_ENV: production
-      NUXT_PUBLIC_API: /api/
+      NUXT_PUBLIC_API: http://api-prod:8000/api/
       NUXT_PUBLIC_COOKIE_SECURE: "false"
       HOST: 0.0.0.0
       PORT: 3000
