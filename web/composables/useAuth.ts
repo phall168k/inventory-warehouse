@@ -5,7 +5,7 @@ export const useAuth = () => {
         default: () => null,
         maxAge: 60 * 60 * 24 * 7,
         sameSite: 'strict',
-        secure: String(config.public.NUXT_PUBLIC_API) === 'true',
+        secure: String(config.public.NUXT_PUBLIC_COOKIE_SECURE) === 'true',
         path: '/',
     });
 
