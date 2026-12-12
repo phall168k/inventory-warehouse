@@ -22,7 +22,7 @@ export const useApi = async <T = unknown>(
 
     return $fetch<IResponse<T>>(url, {
       ...options,
-      baseURL: config.public.NUXT_PUBLIC_API,
+      baseURL: config.public.api,
       headers,
     })
   }

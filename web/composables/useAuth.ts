@@ -45,7 +45,7 @@ export const useAuth = () => {
             method: 'post',
             body: credentials,
         });
-        console.log('API URL', config.public.NUXT_PUBLIC_API);
+        console.log('API URL', config.public.api);
         console.log('RESPONSE: ', response);
 
         auth.value = response.payload;

@@ -22,7 +22,7 @@ export default defineNuxtConfig({
   },
   runtimeConfig: {
     public: {
-      NUXT_PUBLIC_API: process.env.NUXT_PUBLIC_API,
+      api: '/api/',
       cookieSecure: 'false'
     }
   },
