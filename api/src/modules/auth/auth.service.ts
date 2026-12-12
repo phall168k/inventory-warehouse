@@ -37,7 +37,7 @@ export class AuthService {
             const userMapped = await UserMapper.toDtoWithRelationship(user);
             return {
                 accessToken: token.accessToken,
-                refresh: token.refreshToken,
+                refreshToken: token.refreshToken,
                 tokenType: 'Bearer',
                 expiresIn: token.expiresIn,
                 user: userMapped,

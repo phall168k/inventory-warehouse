@@ -47,7 +47,7 @@ export const useApi = async <T = unknown>(
       clearAuth()
 
       if (import.meta.client) {
-        await navigateTo('/login')
+        await navigateTo('/auth/sign-in')
       }
 
       throw error

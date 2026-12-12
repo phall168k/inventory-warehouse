@@ -4,7 +4,7 @@ export const useAuth = () => {
     const auth = useCookie<IAuthResponse | null>('auth', {
         default: () => null,
         maxAge: 60 * 60 * 24 * 7,
-        sameSite: 'strict',
+        sameSite: 'lax',
         secure: String(config.public.cookieSecure) === 'true',
         path: '/',
     });
