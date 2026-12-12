@@ -32,6 +32,9 @@ async function bootstrap() {
   app.useGlobalInterceptors(new HttpResponseInterceptor());
   setupSwagger(app);
   app.enableShutdownHooks();
-  await app.listen(process.env.API_PORT ?? 8000);
+  await app.listen(
+    process.env.API_PORT ?? 8000,
+    '0.0.0.0',
+  );
 }
 bootstrap();
