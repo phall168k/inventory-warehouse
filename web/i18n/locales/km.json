@@ -200,5 +200,34 @@
         "required": "សូមបំពេញព័ត៌មាននេះ",
         "positive": "បញ្ចូលលេខធំជាងសូន្យ",
         "adjustment_date": "កាលបរិច្ឆេទកែតម្រូវ"
-    }
+    },
+  "stock_transfer": {
+      "stock_on_hand": "ស្តុកក្នុងដៃ",
+      "confirm_post": "បញ្ជូនការផ្ទេរស្តុកនេះទៅសារពើភ័ណ្ឌ?",
+      "confirm_cancel": "បោះបង់ការផ្ទេរស្តុកនេះ?",
+      "duplicate_product": "ផលិតផលនីមួយៗអាចជ្រើសរើសបានតែម្តងប៉ុណ្ណោះ។",
+      "attachments": "ឯកសារភ្ជាប់",
+      "title": "ការផ្ទេរស្តុក",
+      "description": "គ្រប់គ្រងការផ្ទេរស្តុក",
+      "document_number": "លេខឯកសារ",
+      "receipt_date": "កាលបរិច្ឆេទទទួល",
+      "reference_no": "លេខយោង",
+      "description_field": "ការពិពណ៌នា",
+      "items": "មុខទំនិញ",
+      "add_item": "បន្ថែមមុខទំនិញ",
+      "remove_item": "លុបមុខទំនិញ",
+      "quantity": "បរិមាណ",
+      "unit_cost": "តម្លៃឯកតា",
+      "note": "ចំណាំ",
+      "total_quantity": "បរិមាណសរុប",
+      "select_warehouse": "ជ្រើសរើសឃ្លាំង",
+      "select_product": "ជ្រើសរើសទំនិញ",
+      "required": "សូមបំពេញព័ត៌មាននេះ",
+      "positive": "បញ្ចូលលេខធំជាងសូន្យ",
+      "adjustment_date": "កាលបរិច្ឆេទកែតម្រូវ",
+      "transfer_date": "កាលបរិច្ឆេទផ្ទេរ",
+      "from_warehouse": "ឃ្លាំងដើម",
+      "to_warehouse": "ឃ្លាំងគោលដៅ",
+      "different_warehouses": "សូមជ្រើសរើសឃ្លាំងដើម និងឃ្លាំងគោលដៅផ្សេងគ្នា។"
+  }
 }

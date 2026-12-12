@@ -12,4 +12,7 @@ export class StockSelectOptionResponseDto {
 
     @ApiProperty()
     nameKh: string;
+
+    @ApiProperty()
+    stockOnHand: number;
 }

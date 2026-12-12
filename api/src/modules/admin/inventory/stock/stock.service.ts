@@ -201,7 +201,6 @@ export class StockService extends BasePaginationService<
     },
     T extends {
       id: string;
-      warehouseId: string;
       status: StockStatusEnum;
       postedById: string;
       items: I[];
@@ -211,7 +210,10 @@ export class StockService extends BasePaginationService<
     id: string,
     status: StockStatusEnum,
     postingById: string,
-    key: keyof StockEntity
+    key: keyof StockEntity,
+    ...warehouseField: T extends { warehouseId: string }
+      ? [warehouseKey?: { [K in keyof T]-?: T[K] extends string ? K : never }[keyof T]]
+      : [warehouseKey: { [K in keyof T]-?: T[K] extends string ? K : never }[keyof T]]
   ): Promise<void> {
     const entity = await repo.findOne({
       where: {
@@ -234,9 +236,15 @@ export class StockService extends BasePaginationService<
         );
       }
 
+      const warehouseKey = warehouseField[0] ?? 'warehouseId';
+      const warehouseId = entity[warehouseKey as keyof T];
+      if (typeof warehouseId !== 'string') {
+        throw new BadRequestException('Stock document warehouse is invalid');
+      }
+
       const stockItems: StockIncreaseRequestDto[] = entity.items.map(
         ({ productId, quantity }) => ({
-          warehouseId: entity.warehouseId,
+          warehouseId,
           productId,
           quantity: Number(quantity),
         }),

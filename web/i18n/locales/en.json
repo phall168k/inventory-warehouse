@@ -201,5 +201,34 @@
         "required": "This field is required",
         "positive": "Enter a number greater than zero",
         "adjustment_date": "Adjustment date"
-    }
+    },
+  "stock_transfer": {
+      "stock_on_hand": "Stock on hand",
+      "confirm_post": "Post this stock transfer to inventory?",
+      "confirm_cancel": "Cancel this stock transfer?",
+      "duplicate_product": "Each product can only be selected once.",
+      "attachments": "Attachments",
+      "title": "Stock transfers",
+      "description": "Manage stock transfers",
+      "document_number": "Document number",
+      "receipt_date": "Receipt date",
+      "reference_no": "Reference number",
+      "description_field": "Description",
+      "items": "Items",
+      "add_item": "Add item",
+      "remove_item": "Remove item",
+      "quantity": "Quantity",
+      "unit_cost": "Unit cost",
+      "note": "Note",
+      "total_quantity": "Total quantity",
+      "select_warehouse": "Select a warehouse",
+      "select_product": "Select a product",
+      "required": "This field is required",
+      "positive": "Enter a number greater than zero",
+      "adjustment_date": "Adjustment date",
+      "transfer_date": "Transfer date",
+      "from_warehouse": "Source warehouse",
+      "to_warehouse": "Destination warehouse",
+      "different_warehouses": "Select different source and destination warehouses."
+  }
 }

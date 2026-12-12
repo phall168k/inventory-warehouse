@@ -45,7 +45,8 @@ export class StockMapper {
         dto.code = entity.product.code;
         dto.nameEn = entity.product.nameEn;
         dto.nameKh = entity.product.nameKh;
-        
+        dto.stockOnHand = Number(entity.receiveQuantity) + Number(entity.transferQuantity) + Number(entity.adjustmentQuantity) - Number(entity.issueQuantity);
+
         return dto;
     }
 

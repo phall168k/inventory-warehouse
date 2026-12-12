@@ -76,6 +76,13 @@
       available: true,
       permission: 'stock-adjustment-read'
     },
+    {
+      label: 'stock_transfer.title',
+      to: '/admin/inventory/stock-transfers',
+      icon: 'akar-icons:arrow-repeat',
+      available: true,
+      permission: 'stock-transfer-read'
+    },
     { 
       label: 'Reports', 
       to: '/reports', 
