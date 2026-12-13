@@ -30,4 +30,8 @@ export const RedisCacheKeys = {
         DETAIL: (id: string) => `stock-transfer:detail:${id}`,
         SELECT: 'stock-transfer:select',
     },
+    STOCK_ISSUE: {
+        DETAIL: (id: string) => `stock-issue:detail:${id}`,
+        SELECT: 'stock-issue:select',
+    },
 }

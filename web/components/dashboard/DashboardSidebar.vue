@@ -83,6 +83,13 @@
       available: true,
       permission: 'stock-transfer-read'
     },
+    {
+      label: 'stock_issue.title',
+      to: '/admin/inventory/stock-issues',
+      icon: 'hugeicons:package-out-of-stock',
+      available: true,
+      permission: 'stock-issue-read'
+    },
     { 
       label: 'Reports', 
       to: '/reports', 

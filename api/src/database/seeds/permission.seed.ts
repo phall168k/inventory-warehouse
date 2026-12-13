@@ -97,4 +97,14 @@ export const permissions = [
             'stock-transfer-posting',
         ], 
     },
+    { 
+        name: 'Stock Issue', 
+        children: [
+            'stock-issue-read', 
+            'stock-issue-create', 
+            'stock-issue-update', 
+            'stock-issue-delete',
+            'stock-issue-posting',
+        ], 
+    },
 ];
