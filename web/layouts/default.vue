@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import DashboardHeader from '~/components/dashboard/DashboardHeader.vue'
-import DashboardSidebar from '~/components/dashboard/DashboardSidebar.vue'
+import DashboardHeader from '~/components/sidebars/DashboardHeader.vue'
+import DashboardSidebar from '~/components/sidebars/DashboardSidebar.vue'
 
 const route = useRoute()
 const { user, logout } = useAuth()
