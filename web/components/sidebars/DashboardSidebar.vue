@@ -15,7 +15,7 @@
     permission?: string | string[] | null
   }[] = [
     { 
-      label: 'Dashboard', 
+      label: 'dashboard.title', 
       to: '/', 
       icon: 'energy-icons:dashboard-20', 
       available: true 

@@ -1,0 +1,6 @@
+export enum DashboardTransactionTypeEnum {
+    STOCK_RECEIPT = 'STOCK_RECEIPT',
+    STOCK_ISSUE = 'STOCK_ISSUE',
+    STOCK_TRANSFER = 'STOCK_TRANSFER',
+    STOCK_ADJUSTMENT = 'STOCK_ADJUSTMENT',
+}
