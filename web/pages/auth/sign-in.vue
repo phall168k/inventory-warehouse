@@ -34,7 +34,7 @@ import type { FormInstance } from 'element-plus';
             replace: true,
            });
         } catch (error: any) {
-            useNotification(error?.message, 'error');
+            useNotification(error?.data?.message || error?.message || 'Sign in failed', 'error');
         } finally {
             loading.value = false;
         }

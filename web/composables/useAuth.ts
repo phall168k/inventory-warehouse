@@ -1,7 +1,13 @@
+type SessionUser = Pick<IUserResponse, 'id' | 'nameEn' | 'nameKh' | 'username' | 'isActive' | 'isSuperUser'> & {
+    permissions: string[]
+    roles?: IRoleResponse[]
+}
+type AuthSession = Omit<IAuthResponse, 'user'> & { user: SessionUser }
+
 export const useAuth = () => {
     const config = useRuntimeConfig();
 
-    const auth = useCookie<IAuthResponse | null>('auth', {
+    const auth = useCookie<AuthSession | null>('auth', {
         default: () => null,
         maxAge: 60 * 60 * 24 * 7,
         sameSite: 'lax',
@@ -23,8 +29,8 @@ export const useAuth = () => {
     const permissions = computed(() => {
         return [
             ...new Set(
-                user.value?.roles.flatMap((role) => 
-                    role.permissions.map(p => p.name),
+                user.value?.permissions ?? user.value?.roles?.flatMap((role) =>
+                    (role.permissions ?? []).map(p => p.name),
                 ) ?? [],
             ),
         ];
@@ -44,9 +50,23 @@ export const useAuth = () => {
         const response = await useApi<IAuthResponse>('v1/auth/sign-in', {
             method: 'post',
             body: credentials,
-        });
+        }, false);
 
-        auth.value = response.payload;
+        const { user, ...tokens } = response.payload;
+        auth.value = {
+            ...tokens,
+            user: {
+                id: user.id,
+                nameEn: user.nameEn,
+                nameKh: user.nameKh,
+                username: user.username,
+                isActive: user.isActive,
+                isSuperUser: user.isSuperUser,
+                permissions: [...new Set((user.roles ?? []).flatMap(role =>
+                    (role.permissions ?? []).map(permission => permission.name),
+                ))],
+            },
+        };
 
         return response.payload;
     }
