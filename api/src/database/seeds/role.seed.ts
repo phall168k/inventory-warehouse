@@ -100,8 +100,8 @@ export const roles = [
         ],
     },
      {
-        nameEn: 'Inventory Manager',
-        nameKh: 'ប្រធានគ្រប់គ្រងស្តុក',
+        nameEn: 'Inventory Officer',
+        nameKh: 'មន្ត្រីគ្រប់គ្រងស្តុក',
         permissions: [
             'inventory-officer-dashboard',
             'warehouse-read',
