@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import OfficerDashboard from '~/components/dashboards/OfficerDashboard.vue'
+import ManagerDashoard from '~/components/dashboards/ManagerDashoard.vue'
 const { hashPermission } = useAuth();
 const auth = useAuth();
 </script>
 <template>
-    <template v-if="auth.user.value?.isSuperUser">
-
+    <template v-if="auth.permissions.value.includes('inventory-manager-dashboard')">
+        <ManagerDashoard />
     </template>
     <template v-else>
         <OfficerDashboard v-if="hashPermission('inventory-officer-dashboard')" />

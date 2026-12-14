@@ -16,6 +16,7 @@ import { UserResponseDto } from '../system/user/dto/user-response.dto';
 import { DashboardService } from './dashboard.service';
 import { OfficerDashboardQueryDto } from './dto/dashboard-query-request.dto';
 import { OfficerDashboardResponseDto } from './dto/officer-dashboard-response.dto';
+import { ManagerDashboardResponseDto } from './dto/manager-dashboard-response.dto';
 
 @ApiTags('Dashboard')
 @ApiBearerAuth(SWAGGER_TOKEN_NAME)
@@ -25,6 +26,14 @@ import { OfficerDashboardResponseDto } from './dto/officer-dashboard-response.dt
 })
 export class DashboardController {
     constructor(private readonly dashboardService: DashboardService) {}
+
+    @Get('manager')
+    @Permissions('inventory-manager-dashboard')
+    @ApiOkResponse({ type: ManagerDashboardResponseDto })
+    @ApiForbiddenResponse({ description: 'Forbidden' })
+    public manager(@CurrentUser() user: UserResponseDto, @Query() query: OfficerDashboardQueryDto): Promise<ManagerDashboardResponseDto> {
+        return this.dashboardService.manager(user.id, query);
+    }
 
     @Get('officer')
     @Permissions('inventory-officer-dashboard')
