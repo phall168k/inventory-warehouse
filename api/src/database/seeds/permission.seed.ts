@@ -1,5 +1,13 @@
 export const permissions = [
     {
+        name: 'Dashboard',
+        children: [
+            'system-administrator-dashboard',
+            'inventory-manager-dashboard',
+            'inventory-officer-dashboard',
+        ],
+    },
+    {
         name: 'Role',
         children: [
             'role-read',
