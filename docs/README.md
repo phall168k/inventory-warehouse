@@ -1,3 +1,0 @@
-#
-Inventory Warehouse Management System
-#
