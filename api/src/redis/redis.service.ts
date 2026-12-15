@@ -11,6 +11,11 @@ export class RedisService implements OnApplicationShutdown {
         private readonly configService: ConfigService,
     ) {}
 
+    public async ping(): Promise<boolean> {
+        if (this.redis.status !== 'ready') return false;
+        return (await this.redis.ping()) === 'PONG';
+    }
+
     // Get cache object
     public async get<T>(key: string): Promise<T | null> {
         const value = await this.redis.get(key);
