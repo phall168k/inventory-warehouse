@@ -18,6 +18,9 @@ import { AttachmentDto } from "@/common/dto/attachment.dto";
 import { uoms } from "./uom.seed";
 import { StockEntity } from "@/modules/admin/inventory/stock/entities/stock.entity";
 import { stocks } from "./stock.seed";
+import { StockReceiptEntity } from "@/modules/admin/inventory/stock-receipt/entities/stock-receipt.entity";
+import { StockReceiptItemEntity } from "@/modules/admin/inventory/stock-receipt/entities/stock-receipt-item.entity";
+import { stockReceipts } from "./stock-receipt.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -161,7 +164,7 @@ export default class MainSeeder implements Seeder {
                 userEntity.warehouses = Promise.resolve(warehouseEntities);
 
                 // 8. Save user
-                await manager.save(UserEntity, userEntity);
+                const users = await manager.save(UserEntity, userEntity);
 
                 console.log(`User created: ${userData.username}`);
             }
@@ -268,6 +271,133 @@ export default class MainSeeder implements Seeder {
             if (stockEntity.length) {
                 await stockRepository.insert(stockEntity);
             }
+        });
+
+        // Stock receipt seed
+        await database.transaction(async (manager) => {
+            const warehouseRepository = manager.getRepository(WarehouseEntity);
+            const productRepository = manager.getRepository(ProductEntity);
+            const receiptRepository = manager.getRepository(StockReceiptEntity);
+            const receiptItemRepository = manager.getRepository(StockReceiptItemEntity);
+            const userRepository = manager.getRepository(UserEntity);
+
+            const user = await userRepository.findOneBy({
+                isSuperUser: true,
+            });
+
+            const warehouseCodes = [
+                ...new Set(stockReceipts.map(({ warehouse }) => warehouse)),
+            ];
+
+            const productCodes = [
+                ...new Set(
+                    stockReceipts.flatMap(({ items }) =>
+                        items.map(({ product }) => product),
+                    ),
+                ),
+            ];
+
+            const documentNumbers = stockReceipts.map(
+                ({ documentNumber }) => documentNumber,
+            );
+
+            // Load existing data
+            const warehouses = await warehouseRepository.findBy({
+                code: In(warehouseCodes),
+            });
+
+            const products = await productRepository.findBy({
+                code: In(productCodes),
+            });
+
+            const existingReceipts = await receiptRepository.findBy({
+                documentNumber: In(documentNumbers),
+            });
+
+            // Prepare lookup maps
+            const warehouseMap = new Map(
+                warehouses.map(({ code, id }) => [code, id]),
+            );
+
+            const productMap = new Map(
+                products.map(({ code, id }) => [code, id]),
+            );
+
+            const existingDocumentNumbers = new Set(
+                existingReceipts.map(({ documentNumber }) => documentNumber),
+            );
+
+            let totalReceipts = 0;
+            let totalItems = 0;
+
+            for (const stockReceipt of stockReceipts) {
+                // Prevent duplicate documents
+                if (existingDocumentNumbers.has(stockReceipt.documentNumber)) {
+                    continue;
+                }
+
+                const warehouseId = warehouseMap.get(stockReceipt.warehouse);
+
+                if (!warehouseId) {
+                    throw new Error(
+                        `Warehouse ${stockReceipt.warehouse} not found.`,
+                    );
+                }
+
+                // Prepare receipt items
+                const items = stockReceipt.items.map((item) => {
+                    const productId = productMap.get(item.product);
+
+                    if (!productId) {
+                        throw new Error(
+                            `Product ${item.product} not found.`,
+                        );
+                    }
+
+                    return {
+                        productId,
+                        quantity: item.quantity,
+                        unitCost: item.unitCost,
+                        note: item.note,
+                    };
+                });
+
+                // Create stock receipt
+                const receipt = await receiptRepository.save(
+                    receiptRepository.create({
+                        documentNumber: stockReceipt.documentNumber,
+                        warehouseId,
+                        receiptDate: stockReceipt.receiptDate,
+                        referenceNo: stockReceipt.referenceNo,
+                        description: stockReceipt.description,
+                        status: stockReceipt.status,
+                        totalQuantity: items.reduce(
+                            (total, item) => total + item.quantity,
+                            0,
+                        ),
+                        createdById: user.id,
+                    }),
+                );
+
+                // Bulk insert stock receipt items
+                if (items.length) {
+                    await receiptItemRepository.insert(
+                        items.map((item) => ({
+                            ...item,
+                            stockReceiptId: receipt.id,
+                        })),
+                    );
+                }
+
+                existingDocumentNumbers.add(stockReceipt.documentNumber);
+
+                totalReceipts++;
+                totalItems += items.length;
+            }
+
+            console.log(
+                `[Stock Receipt Seed] Successfully seeded ${totalReceipts} receipts and ${totalItems} items.`,
+            );
         });
     }
 }
