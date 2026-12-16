@@ -64,11 +64,11 @@ server {
 
 server {
     listen 9003;
-    server_name: _;
+    server_name _;
 
-    client_max_body_size: ${NGINX_CLIENT_BODY_MAX_SIZE}
+    client_max_body_size ${NGINX_CLIENT_BODY_MAX_SIZE}
 
-    location: / {
+    location / {
         proxy_pass http://minio_upstream;
 
         proxy_http_version 1.1;
