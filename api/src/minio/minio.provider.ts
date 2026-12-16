@@ -16,4 +16,14 @@ export class MinioProvider {
             secretKey: this.configService.get<string>('MINIO_SECRET_KEY'),
         })
     }
+
+    createPublicClient(): Minio.Client {
+        return new Minio.Client({
+            endPoint: this.configService.get<string>('MINIO_PUBLIC_ENDPOINT'),
+            port: this.configService.get<number>('MINIO_PUBLIC_PORT'),
+            useSSL: this.configService.get<string>('MINIO_PUBLIC_USE_SSL') === 'true',
+            accessKey: this.configService.get<string>('MINIO_ACCESS_KEY'),
+            secretKey: this.configService.get<string>('MINIO_SECRET_KEY'),
+        });
+    }
 }

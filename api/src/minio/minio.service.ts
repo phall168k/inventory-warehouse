@@ -6,12 +6,14 @@ import { ConfigService } from "@nestjs/config";
 @Injectable()
 export class MinioService {
     private client: Minio.Client;
+    private readonly publicClient: Minio.Client;
 
     constructor(
         private minioProvider: MinioProvider,
         private configService: ConfigService,
     ) {
         this.client = this.minioProvider.createClient();
+        this.publicClient = this.minioProvider.createPublicClient();
     }
 
     private async ensureBucket(bucketName: string): Promise<void> {
@@ -73,30 +75,16 @@ export class MinioService {
 
     async getPreviewUrl(filePath: string): Promise<string> {
         try {
-            const bucketName = 'images';
-            const expiry = 60 * 60;
-            
-            const headers = {
-                'response-content-type': this.getMimeType(filePath),
-                'response-content-disposition': 'inline',
-            }
-
-            const url = await this.client.presignedGetObject(
-                bucketName,
+            const url = await this.publicClient.presignedGetObject(
+                'images',
                 filePath,
-                expiry,
-                headers,
+                3600,
+                {
+                    'response-content-type':
+                    this.getMimeType(filePath),
+                    'response-content-disposition': 'inline',
+                },
             );
-
-            if (this.configService.get('MINIO_DNS')) {
-                return url.replace(
-                    'http://' + 
-                        this.configService.get('MINIO_ENDPOINT') +
-                        ':' + 
-                        this.configService.get('MINIO_PORT'),
-                    this.configService.get('MINIO_DNS')
-                );
-            }
             return url;
         } catch (error) {
             throw new Error(`Failed to generate preview URL: ${error}`);

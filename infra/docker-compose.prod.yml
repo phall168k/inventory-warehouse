@@ -159,6 +159,7 @@ services:
       NGINX_ENVSUBST_FILTER: "^(NGINX_SERVER_NAME|NGINX_CLIENT_BODY_MAX_SIZE)$$"
     ports:
       - "${NGINX_PUBLIC_PORT}:80"
+      - "9003:9003"
     volumes:
        - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
     depends_on:
