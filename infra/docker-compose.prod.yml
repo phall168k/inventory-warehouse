@@ -154,7 +154,8 @@ services:
     image: nginx:1.27-alpine
     container_name: nginx-prod
     environment:
-      NGINX_SERVER_NAME: "${NGINX_SERVER_NAME:-_}"
+      NGINX_SERVER_NAME: "${NGINX_SERVER_NAME}"
+      NGINX_STORAGE_SERVER_NAME: "${NGINX_STORAGE_SERVER_NAME}"
       NGINX_CLIENT_BODY_MAX_SIZE: "${NGINX_CLIENT_BODY_MAX_SIZE:-100M}"
       NGINX_ENVSUBST_FILTER: "^(NGINX_SERVER_NAME|NGINX_CLIENT_BODY_MAX_SIZE)$$"
     ports:
