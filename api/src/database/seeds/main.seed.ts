@@ -21,6 +21,9 @@ import { stocks } from "./stock.seed";
 import { StockReceiptEntity } from "@/modules/admin/inventory/stock-receipt/entities/stock-receipt.entity";
 import { StockReceiptItemEntity } from "@/modules/admin/inventory/stock-receipt/entities/stock-receipt-item.entity";
 import { stockReceipts } from "./stock-receipt.seed";
+import { StockAdjustmentEntity } from "@/modules/admin/inventory/stock-adjustment/entities/stock-adjustment.entity";
+import { StockAdjustmentItemEntity } from "@/modules/admin/inventory/stock-adjustment/entities/stock-adjustment-item.entity";
+import { stockAdjustments } from "./stock-adjustment.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -397,6 +400,132 @@ export default class MainSeeder implements Seeder {
 
             console.log(
                 `[Stock Receipt Seed] Successfully seeded ${totalReceipts} receipts and ${totalItems} items.`,
+            );
+        });
+
+        // Stock Adjustment seed
+        await database.transaction(async (manager) => {
+            const warehouseRepository = manager.getRepository(WarehouseEntity);
+            const productRepository = manager.getRepository(ProductEntity);
+            const adjustmentRepository = manager.getRepository(StockAdjustmentEntity);
+            const adjustmentItemRepository = manager.getRepository(StockAdjustmentItemEntity);
+            const userRepository = manager.getRepository(UserEntity);
+
+            const user = await userRepository.findOneBy({
+                isSuperUser: true,
+            });
+
+            const warehouseCodes = [
+                ...new Set(stockReceipts.map(({ warehouse }) => warehouse)),
+            ];
+
+            const productCodes = [
+                ...new Set(
+                    stockReceipts.flatMap(({ items }) =>
+                        items.map(({ product }) => product),
+                    ),
+                ),
+            ];
+
+            const documentNumbers = stockReceipts.map(
+                ({ documentNumber }) => documentNumber,
+            );
+
+            // Load existing data
+            const warehouses = await warehouseRepository.findBy({
+                code: In(warehouseCodes),
+            });
+
+            const products = await productRepository.findBy({
+                code: In(productCodes),
+            });
+
+            const existingAdjstments = await adjustmentRepository.findBy({
+                documentNumber: In(documentNumbers),
+            });
+
+            // Prepare lookup maps
+            const warehouseMap = new Map(
+                warehouses.map(({ code, id }) => [code, id]),
+            );
+
+            const productMap = new Map(
+                products.map(({ code, id }) => [code, id]),
+            );
+
+            const existingDocumentNumbers = new Set(
+                existingAdjstments.map(({ documentNumber }) => documentNumber),
+            );
+
+            let totalAdjustments = 0;
+            let totalItems = 0;
+
+            for (const stockAdjustment of stockAdjustments) {
+                // Prevent duplicate documents
+                if (existingDocumentNumbers.has(stockAdjustment.documentNumber)) {
+                    continue;
+                }
+
+                const warehouseId = warehouseMap.get(stockAdjustment.warehouse);
+
+                if (!warehouseId) {
+                    throw new Error(
+                        `Warehouse ${stockAdjustment.warehouse} not found.`,
+                    );
+                }
+
+                // Prepare adjustment items
+                const items = stockAdjustment.items.map((item) => {
+                    const productId = productMap.get(item.product);
+
+                    if (!productId) {
+                        throw new Error(
+                            `Product ${item.product} not found.`,
+                        );
+                    }
+
+                    return {
+                        productId,
+                        quantity: item.quantity,
+                        unitCost: item.unitCost,
+                        note: item.note,
+                    };
+                });
+
+                // Create stock adjustment
+                const adjustment = await adjustmentRepository.save(
+                    adjustmentRepository.create({
+                        documentNumber: stockAdjustment.documentNumber,
+                        warehouseId,
+                        adjustmentDate: stockAdjustment.adjustmentDate,
+                        description: stockAdjustment.description,
+                        status: stockAdjustment.status,
+                        totalQuantity: items.reduce(
+                            (total, item) => total + item.quantity,
+                            0,
+                        ),
+                        createdById: user.id,
+                    }),
+                );
+
+                // Bulk insert stock adjustment items
+                if (items.length) {
+                    await adjustmentItemRepository.insert(
+                        items.map((item) => ({
+                            ...item,
+                            stockAdjustmentId: adjustment.id,
+                        })),
+                    );
+                }
+
+                existingDocumentNumbers.add(adjustment.documentNumber);
+
+                totalAdjustments++;
+                totalItems += items.length;
+            }
+
+            console.log(
+                `[Stock Adjustment Seed] Successfully seeded ${totalAdjustments} adjustments and ${totalItems} items.`,
             );
         });
     }
