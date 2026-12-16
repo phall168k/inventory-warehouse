@@ -16,6 +16,8 @@ import { UomEntity } from "@/modules/admin/master-data/uom/entities/uom.entity";
 import { ProductEntity } from "@/modules/admin/master-data/product/entities/product.entity";
 import { AttachmentDto } from "@/common/dto/attachment.dto";
 import { uoms } from "./uom.seed";
+import { StockEntity } from "@/modules/admin/inventory/stock/entities/stock.entity";
+import { stocks } from "./stock.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -219,7 +221,53 @@ export default class MainSeeder implements Seeder {
                 });
             }
         }
-
         await database.manager.save(ProductEntity, productItems);
+
+        // Stock seed
+        await database.transaction(async (manager) => {
+            const warehouseRepository = manager.getRepository(WarehouseEntity);
+            const productRepository = manager.getRepository(ProductEntity);
+            const stockRepository = manager.getRepository(StockEntity);
+
+            const existWarehouses = await warehouseRepository.findBy({
+                code: In(warehouses.map(({ code }) => code )),
+            });
+
+            const existingProducts = await productRepository.findBy({
+                code: In(stocks.map(({ code }) => code )),
+            });
+
+            if (!existWarehouses.length || !existingProducts.length) {
+                return;
+            } 
+
+            const productMap = new Map(
+                existingProducts.map((product) => [product.code, product]),
+            );
+
+            const stockEntity: StockEntity[] = [];
+            for (const warehouse of existWarehouses) {
+                for (const item of stocks) {
+                    const product = productMap.get(item.code);
+                    if (!product) {
+                        continue;
+                    }
+
+                    stockEntity.push(
+                        stockRepository.create({
+                            warehouseId: warehouse.id,
+                            productId: product.id,
+                            receiveQuantity: item.receipt,
+                            issueQuantity: item.issue,
+                            transferQuantity: item.transfer,
+                            adjustmentQuantity: item.adjustment,
+                        }),
+                    )
+                }
+            }
+            if (stockEntity.length) {
+                await stockRepository.insert(stockEntity);
+            }
+        });
     }
 }
