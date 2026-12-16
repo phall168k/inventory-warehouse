@@ -24,6 +24,9 @@ import { stockReceipts } from "./stock-receipt.seed";
 import { StockAdjustmentEntity } from "@/modules/admin/inventory/stock-adjustment/entities/stock-adjustment.entity";
 import { StockAdjustmentItemEntity } from "@/modules/admin/inventory/stock-adjustment/entities/stock-adjustment-item.entity";
 import { stockAdjustments } from "./stock-adjustment.seed";
+import { StockIssueEntity } from "@/modules/admin/inventory/stock-issue/entities/stock-issue.entity";
+import { StockIssueItemEntity } from "@/modules/admin/inventory/stock-issue/entities/stock-issue-item.entity";
+import { stockIssues } from "./stock-issue.seed";
 
 export default class MainSeeder implements Seeder {
     private passwordHash = new PasswordHasher();
@@ -526,6 +529,132 @@ export default class MainSeeder implements Seeder {
 
             console.log(
                 `[Stock Adjustment Seed] Successfully seeded ${totalAdjustments} adjustments and ${totalItems} items.`,
+            );
+        });
+
+        // Stock Issue seed
+        await database.transaction(async (manager) => {
+            const warehouseRepository = manager.getRepository(WarehouseEntity);
+            const productRepository = manager.getRepository(ProductEntity);
+            const issueRepository = manager.getRepository(StockIssueEntity);
+            const issueItemRepository = manager.getRepository(StockIssueItemEntity);
+            const userRepository = manager.getRepository(UserEntity);
+
+            const user = await userRepository.findOneBy({
+                isSuperUser: true,
+            });
+
+            const warehouseCodes = [
+                ...new Set(stockReceipts.map(({ warehouse }) => warehouse)),
+            ];
+
+            const productCodes = [
+                ...new Set(
+                    stockReceipts.flatMap(({ items }) =>
+                        items.map(({ product }) => product),
+                    ),
+                ),
+            ];
+
+            const documentNumbers = stockReceipts.map(
+                ({ documentNumber }) => documentNumber,
+            );
+
+            // Load existing data
+            const warehouses = await warehouseRepository.findBy({
+                code: In(warehouseCodes),
+            });
+
+            const products = await productRepository.findBy({
+                code: In(productCodes),
+            });
+
+            const existingAdjstments = await issueRepository.findBy({
+                documentNumber: In(documentNumbers),
+            });
+
+            // Prepare lookup maps
+            const warehouseMap = new Map(
+                warehouses.map(({ code, id }) => [code, id]),
+            );
+
+            const productMap = new Map(
+                products.map(({ code, id }) => [code, id]),
+            );
+
+            const existingDocumentNumbers = new Set(
+                existingAdjstments.map(({ documentNumber }) => documentNumber),
+            );
+
+            let totalIssues = 0;
+            let totalItems = 0;
+
+            for (const stockIssue of stockIssues) {
+                // Prevent duplicate documents
+                if (existingDocumentNumbers.has(stockIssue.documentNumber)) {
+                    continue;
+                }
+
+                const warehouseId = warehouseMap.get(stockIssue.warehouse);
+
+                if (!warehouseId) {
+                    throw new Error(
+                        `Warehouse ${stockIssue.warehouse} not found.`,
+                    );
+                }
+
+                // Prepare issue items
+                const items = stockIssue.items.map((item) => {
+                    const productId = productMap.get(item.product);
+
+                    if (!productId) {
+                        throw new Error(
+                            `Product ${item.product} not found.`,
+                        );
+                    }
+
+                    return {
+                        productId,
+                        quantity: item.quantity,
+                        unitCost: item.unitCost,
+                        note: item.note,
+                    };
+                });
+
+                // Create stock issue
+                const issue = await issueRepository.save(
+                    issueRepository.create({
+                        documentNumber: stockIssue.documentNumber,
+                        warehouseId,
+                        issueDate: stockIssue.issueDate,
+                        description: stockIssue.description,
+                        status: stockIssue.status,
+                        totalQuantity: items.reduce(
+                            (total, item) => total + item.quantity,
+                            0,
+                        ),
+                        createdById: user.id,
+                    }),
+                );
+
+                // Bulk insert stock issue items
+                if (items.length) {
+                    await issueItemRepository.insert(
+                        items.map((item) => ({
+                            ...item,
+                            stockIssueId: issue.id,
+                        })),
+                    );
+                }
+
+                existingDocumentNumbers.add(issue.documentNumber);
+
+                totalIssues++;
+                totalItems += items.length;
+            }
+
+            console.log(
+                `[Stock Issue Seed] Successfully seeded ${totalIssues} issues and ${totalItems} items.`,
             );
         });
     }
