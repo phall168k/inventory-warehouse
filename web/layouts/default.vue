@@ -10,6 +10,7 @@ const collapsed = ref(false)
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
 const { t } = useI18n()
+const profileDialogOpen = ref(false)
 const passwordDialogOpen = ref(false)
 const changingPassword = ref(false)
 const passwordError = ref('')
@@ -107,6 +108,14 @@ onMounted(() => {
     >
       <template #menu-options>
         <el-dropdown-item
+          @click="profileDialogOpen = true"
+        >
+          <Icon 
+            name="boxicons:user-id-card"
+            :size="18"
+          /> &nbsp; {{ $t('user.view_profile') }}
+        </el-dropdown-item>
+        <el-dropdown-item
           @click="passwordDialogOpen = true"
         >
           <Icon 
@@ -123,6 +132,16 @@ onMounted(() => {
       </div>
     </main>
   </div>
+  <el-dialog v-model="profileDialogOpen" :title="$t('user.view_profile')" width="480px" style="max-width: 90vw">
+    <dl v-if="user" class="divide-y divide-slate-100 text-sm">
+      <div class="flex justify-between gap-4 py-3"><dt class="text-slate-500">{{ $t('user.name_en') }}</dt><dd class="break-words text-right font-medium text-slate-800">{{ user.nameEn || '—' }}</dd></div>
+      <div class="flex justify-between gap-4 py-3"><dt class="text-slate-500">{{ $t('user.name_kh') }}</dt><dd class="break-words text-right font-medium text-slate-800">{{ user.nameKh || '—' }}</dd></div>
+      <div class="flex justify-between gap-4 py-3"><dt class="text-slate-500">{{ $t('user.username') }}</dt><dd class="break-words text-right font-medium text-slate-800">{{ user.username || '—' }}</dd></div>
+      <div v-if="user.email" class="flex justify-between gap-4 py-3"><dt class="text-slate-500">{{ $t('user.email') }}</dt><dd class="break-all text-right font-medium text-slate-800">{{ user.email }}</dd></div>
+      <div class="flex justify-between gap-4 py-3"><dt class="text-slate-500">{{ $t('user.status') }}</dt><dd class="font-medium text-slate-800">{{ $t(user.isActive ? 'admin_dashboard.active' : 'admin_dashboard.inactive') }}</dd></div>
+    </dl>
+    <template #footer><el-button @click="profileDialogOpen = false">{{ $t('app.close') }}</el-button></template>
+  </el-dialog>
   <el-dialog
     v-model="passwordDialogOpen"
     :title="$t('change_password.title')"

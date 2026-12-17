@@ -1,4 +1,5 @@
 type SessionUser = Pick<IUserResponse, 'id' | 'nameEn' | 'nameKh' | 'username' | 'isActive' | 'isSuperUser'> & {
+    email?: string
     permissions: string[]
     roles?: IRoleResponse[]
 }
@@ -60,6 +61,7 @@ export const useAuth = () => {
                 nameEn: user.nameEn,
                 nameKh: user.nameKh,
                 username: user.username,
+                email: user.email,
                 isActive: user.isActive,
                 isSuperUser: user.isSuperUser,
                 permissions: [...new Set((user.roles ?? []).flatMap(role =>
