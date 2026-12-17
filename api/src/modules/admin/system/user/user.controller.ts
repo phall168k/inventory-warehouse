@@ -31,6 +31,8 @@ import { PaginationRequestDto } from '@/common/pagination/dto/pagination-request
 import { PaginationResponseDto } from '@/common/pagination/dto/pagination-response.dto';
 import { UserSelectOptionResponseDto } from './dto/user-select-option-response.dto';
 import { Can } from '@nestjs/authorization';
+import { ResetPasswordRequestDto } from './dto/reset-password-request.dto';
+import { CurrentUser } from '@nestjs/authentication';
 
 @ApiTags('Users')
 @ApiBearerAuth(SWAGGER_TOKEN_NAME)
@@ -105,5 +107,26 @@ export class UserController {
   @ApiInternalServerErrorResponse({ description: 'Server error' })
   public remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.userService.remove(id);
+  }
+
+  @Post('reset-password/:id')
+  @Permissions('user-delete')
+  @ApiOperation({ summary: 'Reset user password' })
+  @ApiOkResponse({ description: 'User reseted successfully' })
+  @ApiNotFoundResponse({ description: 'User not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiInternalServerErrorResponse({ description: 'Server error' })
+  public resetPassword(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ResetPasswordRequestDto, 
+    @CurrentUser() user: UserResponseDto,
+  ): Promise<void> {
+    return this.userService.resetPassword(
+      {
+        ...dto,
+        id: id,
+      }, 
+      user
+    );
   }
 }

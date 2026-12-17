@@ -90,12 +90,12 @@
       available: true,
       permission: 'stock-issue-read'
     },
-    { 
-      label: 'Reports', 
-      to: '/reports', 
-      icon: 'akar-icons:statistic-up', 
-      available: false 
-    },
+    // { 
+    //   label: 'Reports', 
+    //   to: '/reports', 
+    //   icon: 'akar-icons:statistic-up', 
+    //   available: false 
+    // },
     { 
       label: 'user.title', 
       to: '/admin/system/users', 

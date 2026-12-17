@@ -1,12 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserRequestDto } from './dto/create-user-request.dto';
 import { UpdateUserRequestDto } from './dto/update-user-request.dto';
 import { BasePaginationService } from '@/common/services/base-pagination.service';
 import { UserEntity } from './entities/user.entity';
 import { UserResponseDto } from './dto/user-response.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { RoleEntity } from '../role/entities/role.entity';
+import { Repository } from 'typeorm';
 import { UserMapper } from './user.mapper';
 import { handleError } from '@/common/utils/handle-error.util';
 import { UserSelectOptionResponseDto } from './dto/user-select-option-response.dto';
@@ -14,6 +13,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { RedisService } from '@/redis/redis.service';
 import { RedisCacheKeys } from '@/redis/constants/redis-cache-keys.constants';
 import { RedisCacheTTL } from '@/redis/constants/redis-cache-ttl.constants';
+import { ResetPasswordRequestDto } from './dto/reset-password-request.dto';
 
 @Injectable()
 export class UserService extends BasePaginationService<UserEntity, UserResponseDto>{
@@ -159,6 +159,78 @@ export class UserService extends BasePaginationService<UserEntity, UserResponseD
       if (!entity) throw new NotFoundException('User not found');
       await this.redisService.del(RedisCacheKeys.USER.DETAIL(id));
       await this.userRepository.softDelete(id);
+    } catch (error) {
+      handleError(error);
+    }
+  }
+
+  public async resetPassword(
+    dto: ResetPasswordRequestDto,
+    user: UserResponseDto,
+  ): Promise<void> {
+    try {
+      const isOwnUser = dto.id === user.id;
+      const isSuperUser = user.isSuperUser === true;
+
+      // Validate authorization
+      if (!isOwnUser && !isSuperUser) {
+        throw new ForbiddenException(
+          'You are not allowed to reset this user password',
+        );
+      }
+
+      // Find target user
+      const entity = await this.userRepository.findOne({
+        select: { id: true, password: true },
+        where: { id: dto.id },
+      });
+
+      if (!entity) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Verify old password when changing own password
+      if (isOwnUser) {
+        if (!dto.oldPassword) {
+          throw new BadRequestException('Old password is required');
+        }
+
+        const passwordValid = await this.passwordHasher.verify(
+          dto.oldPassword,
+          entity.password,
+        );
+
+        if (!passwordValid) {
+          throw new BadRequestException('Invalid old password');
+        }
+      }
+
+      // Prevent reusing the current password
+      const isSamePassword = await this.passwordHasher.verify(
+        dto.newPassword,
+        entity.password,
+      );
+
+      if (isSamePassword) {
+        throw new BadRequestException(
+          'New password must be different from the current password',
+        );
+      }
+
+      // Hash new password
+      const password = await this.passwordHasher.hash(
+        dto.newPassword,
+      );
+
+      // Update password
+      await this.userRepository.update(
+        {
+          id: entity.id,
+        },
+        {
+          password,
+        },
+      );
     } catch (error) {
       handleError(error);
     }

@@ -1,17 +1,56 @@
 <script setup lang="ts">
 import DashboardHeader from '~/components/sidebars/DashboardHeader.vue'
 import DashboardSidebar from '~/components/sidebars/DashboardSidebar.vue'
+import { ElMessage } from 'element-plus'
+import { errorMessage } from '~/utils/crud'
 
 const route = useRoute()
 const { user, logout } = useAuth()
 const collapsed = ref(false)
 const mobileOpen = ref(false)
 const loggingOut = ref(false)
+const { t } = useI18n()
+const passwordDialogOpen = ref(false)
+const changingPassword = ref(false)
+const passwordError = ref('')
+const passwords = reactive({ oldPassword: '', newPassword: '', confirmPassword: '' })
+
+const clearPasswordForm = () => {
+  passwords.oldPassword = ''
+  passwords.newPassword = ''
+  passwords.confirmPassword = ''
+  passwordError.value = ''
+}
+const changePassword = async () => {
+  if (changingPassword.value) return
+  passwordError.value = ''
+  if (!user.value?.id) passwordError.value = t('change_password.missing_user')
+  else if (!passwords.oldPassword) passwordError.value = t('change_password.old_required')
+  else if (passwords.newPassword.length < 3 || passwords.newPassword.length > 128) passwordError.value = t('change_password.length')
+  else if (passwords.newPassword === passwords.oldPassword) passwordError.value = t('change_password.different')
+  else if (passwords.newPassword !== passwords.confirmPassword) passwordError.value = t('change_password.mismatch')
+  if (passwordError.value || !user.value?.id) return
+  changingPassword.value = true
+  try {
+    const id = user.value.id
+    await useApi(`v1/admin/system/users/reset-password/${encodeURIComponent(id)}`, {
+      method: 'POST',
+      body: { id, oldPassword: passwords.oldPassword, newPassword: passwords.newPassword },
+    })
+    passwordDialogOpen.value = false
+    clearPasswordForm()
+    ElMessage.success(t('change_password.success'))
+  } catch (error) {
+    passwordError.value = errorMessage(error)
+  } finally {
+    changingPassword.value = false
+  }
+}
 const userName = computed(() => user.value?.nameEn || user.value?.username || 'Administrator')
 const pageTitle = computed(() => {
   if (typeof route.meta.title === 'string') return route.meta.title
   const segment = route.path.split('/').filter(Boolean).pop()
-  return segment ? segment.replace(/[-_]/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()) : 'Dashboard'
+  return segment ? segment.replace(/[-_]/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()) : 'dashboard.title'
 })
 
 const toggleNavigation = () => {
@@ -65,7 +104,18 @@ onMounted(() => {
       :logging-out="loggingOut"
       @toggle="toggleNavigation"
       @logout="handleLogout"
-    />
+    >
+      <template #menu-options>
+        <el-dropdown-item
+          @click="passwordDialogOpen = true"
+        >
+          <Icon 
+            name="hugeicons:lock-password"
+            :size="18"
+          /> &nbsp; {{ $t('change_password.title') }}
+        </el-dropdown-item>
+      </template>
+    </DashboardHeader>
 
     <main id="main-content" tabindex="-1" class="dashboard-content min-h-screen pt-20">
       <div class="mx-auto w-full max-w-screen-2xl p-4 md:p-4 lg:p-4">
@@ -73,6 +123,33 @@ onMounted(() => {
       </div>
     </main>
   </div>
+  <el-dialog
+    v-model="passwordDialogOpen"
+    :title="$t('change_password.title')"
+    width="440px"
+    style="max-width: 90vw"
+    :close-on-click-modal="!changingPassword"
+    :close-on-press-escape="!changingPassword"
+    :show-close="!changingPassword"
+    @closed="clearPasswordForm"
+  >
+    <el-form label-position="top" @submit.prevent="changePassword">
+      <el-alert v-if="passwordError" :title="passwordError" type="error" :closable="false" class="mb-4" show-icon />
+      <el-form-item :label="$t('change_password.old')" required>
+        <el-input v-model="passwords.oldPassword" type="password" show-password autocomplete="current-password" :disabled="changingPassword" />
+      </el-form-item>
+      <el-form-item :label="$t('change_password.new')" required>
+        <el-input v-model="passwords.newPassword" type="password" show-password autocomplete="new-password" maxlength="128" :disabled="changingPassword" />
+      </el-form-item>
+      <el-form-item :label="$t('change_password.confirm')" required>
+        <el-input v-model="passwords.confirmPassword" type="password" show-password autocomplete="new-password" maxlength="128" :disabled="changingPassword" />
+      </el-form-item>
+      <div class="flex justify-end gap-2">
+        <el-button :disabled="changingPassword" @click="passwordDialogOpen = false">{{ $t('change_password.cancel') }}</el-button>
+        <el-button type="primary" native-type="submit" :loading="changingPassword">{{ $t('change_password.submit') }}</el-button>
+      </div>
+    </el-form>
+  </el-dialog>
 </template>
 
 <style scoped>
