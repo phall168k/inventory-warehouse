@@ -183,7 +183,7 @@ services:
     container_name: cloudflared-prod
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
-    command: tunnel --no-autopdate run
+    command: tunnel --no-autoupdate run
     depends_on:
       nginx-prod:
         condition: service_healthy
