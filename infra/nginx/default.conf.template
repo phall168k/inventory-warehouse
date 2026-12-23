@@ -10,11 +10,16 @@ upstream minio_upstream {
     server minio-prod:9000;
 }
 
-# MinIO Console Upstream
 upstream minio_console_upstream {
     server minio-prod:9001;
     keepalive 32;
 }
+
+map $http_upgrade $connection_upgrade {
+    default upgrade;
+    ''      '';
+}
+
 
 server {
     listen 80;
@@ -69,7 +74,7 @@ server {
 }
 
 # ==========================================
-# MinIO S3 Reverse Proxy
+# MinIO S3 API Reverse Proxy
 # ==========================================
 
 server {
@@ -78,39 +83,59 @@ server {
 
     client_max_body_size ${NGINX_CLIENT_BODY_MAX_SIZE};
 
+    # Logging
+    access_log /var/log/nginx/minio-api.access.log;
+    error_log  /var/log/nginx/minio-api.error.log warn;
+
+    # Preserve S3-compatible headers
+    ignore_invalid_headers off;
+
     location / {
         proxy_pass http://minio_upstream;
-
         proxy_http_version 1.1;
 
+        # Forward Headers
         proxy_set_header Host $http_host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Proto https;
 
+        # Upstream Keepalive
         proxy_set_header Connection "";
 
+        # Streaming Uploads and Downloads
         proxy_buffering off;
         proxy_request_buffering off;
 
+        # Prevent Retrying Failed Requests
+        proxy_next_upstream off;
+
+        # Timeouts
         proxy_connect_timeout 10s;
-        proxy_read_timeout 300s;
         proxy_send_timeout 300s;
+        proxy_read_timeout 300s;
+        send_timeout 300s;
     }
 }
 
-# MinIO Console
+# ==========================================
+# MinIO Console Reverse Proxy
+# ==========================================
+
 server {
     listen 80;
     server_name ${NGINX_CONSOLE_SERVER_NAME};
 
     client_max_body_size ${NGINX_CLIENT_BODY_MAX_SIZE};
 
+    # Logging
+    access_log /var/log/nginx/minio-console.access.log;
+    error_log  /var/log/nginx/minio-console.error.log warn;
+
     ignore_invalid_headers off;
 
     location / {
         proxy_pass http://minio_console_upstream;
-
         proxy_http_version 1.1;
 
         # Forward Headers
@@ -123,13 +148,14 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
 
-        # Disable Buffering
+        # Streaming Uploads and Downloads
         proxy_buffering off;
         proxy_request_buffering off;
 
-        # Timeout Configuration
-        proxy_connect_timeout 60s;
+        # Timeouts
+        proxy_connect_timeout 10s;
         proxy_send_timeout 300s;
         proxy_read_timeout 300s;
+        send_timeout 300s;
     }
 }
