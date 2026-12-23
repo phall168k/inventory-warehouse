@@ -166,12 +166,12 @@ services:
     depends_on:
       web-prod:
         condition: service_healthy
-      healthcheck:
-        test: ["CMD", "nginx", "-t"]
-        interval: 15s
-        timeout: 5s
-        retries: 3
-        start_period: 10s
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     networks:
       - internal_network
       - external_network
