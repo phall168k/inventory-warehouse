@@ -10,8 +10,8 @@ import type { FormInstance } from 'element-plus';
     } = useAuth();
 
     const formData = ref<ISignIn>({
-        username: '',
-        password: '',
+        username: 'admin',
+        password: '123',
     });
 
     const isFormInvalid = computed(() => {
