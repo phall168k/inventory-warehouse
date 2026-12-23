@@ -129,7 +129,7 @@
       @click="emit('navigate')"
     >
       <img 
-        src="/logo/logo.webp" 
+        src="/logo/inventory.png" 
         alt="" 
         class="h-10 w-10 shrink-0 rounded-xl object-contain"
       >
